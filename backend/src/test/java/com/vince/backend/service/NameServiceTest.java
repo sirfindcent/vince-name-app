@@ -1,6 +1,7 @@
 package com.vince.backend.service;
 import com.vince.backend.model.NameEntry;
 import com.vince.backend.repository.NameRepository;
+import net.bytebuddy.dynamic.scaffold.MethodGraph;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -10,6 +11,9 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.util.ArrayList;
+import java.util.LinkedList;
+import java.util.List;
 import java.util.Optional;
 
 import static org.mockito.Mockito.when;
@@ -52,6 +56,32 @@ public class NameServiceTest {
         Assertions.assertThrows(ResponseStatusException.class, () -> service.getNameById(99L));
     }
 
+    @Test
+    public void testGetAllNames_CollectionsAndStreams() {
 
+        // Setup fake data and rules
+        NameEntry validName1 = new NameEntry("Vincent");
+        NameEntry validName2 = new NameEntry("Alex");
+        NameEntry invalidName = new NameEntry("K"); // Too short (only 2 char)
 
+        // Put them all into a standard list
+        List<NameEntry> testList = new LinkedList<NameEntry>();
+        testList.add(validName1);
+        testList.add(validName2);
+        testList.add(invalidName);
+
+        // Tell the repository if the service asks for all names, hand it this fake list
+        when(repository.findAll()).thenReturn(testList);
+
+        // Run the method
+        List<NameEntry> result = service.getAllNames();
+
+        // Assert to prove that the filter did its job
+
+        // Final filtered list only have 2 names and check those names
+        Assertions.assertEquals(2, result.size());
+        Assertions.assertEquals(validName1, result.get(0));
+        Assertions.assertEquals(validName2, result.get(1));
+
+    }
 }
