@@ -4,6 +4,8 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 
+// Takes data attribute (like id and string) and maps them directly into a database table structure
+
 @Entity // This class can represent tables in the relational database.
 public class NameEntry {
 
